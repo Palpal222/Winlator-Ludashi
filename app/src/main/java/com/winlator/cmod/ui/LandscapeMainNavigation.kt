@@ -48,9 +48,15 @@ fun applyAppFullscreen(activity: Activity?) {
     if (activity is MainActivity && activity.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
         WindowCompat.setDecorFitsSystemWindows(window, true)
-        window.statusBarColor = android.graphics.Color.BLACK
-        window.navigationBarColor = android.graphics.Color.BLACK
-        WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
+        val themeBackground = com.winlator.cmod.ui.theme.WinlatorLegacyTheme.background(activity)
+        val themeLight = com.winlator.cmod.ui.theme.WinlatorLegacyTheme.isLight(activity)
+        window.statusBarColor = themeBackground
+        window.navigationBarColor = themeBackground
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            show(WindowInsetsCompat.Type.systemBars())
+            isAppearanceLightStatusBars = themeLight
+            isAppearanceLightNavigationBars = themeLight
+        }
         return
     }
     WindowCompat.setDecorFitsSystemWindows(window, false)
