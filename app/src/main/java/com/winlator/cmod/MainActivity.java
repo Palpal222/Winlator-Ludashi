@@ -468,6 +468,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void applyImmersiveMode() {
+        if (getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE) {
+            com.winlator.cmod.ui.LandscapeMainNavigationKt.applyAppFullscreen(this);
+            return;
+        }
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                         | View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -481,6 +485,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) applyImmersiveMode();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyImmersiveMode();
     }
 
     public void setDetailMode(boolean detail) {
