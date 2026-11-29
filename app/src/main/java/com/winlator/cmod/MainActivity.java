@@ -503,6 +503,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void show(Fragment fragment, boolean reverse) {
+        com.winlator.cmod.ui.library.LibraryToolbarFilters.remove(this);
         FragmentManager fragmentManager = getSupportFragmentManager();
         if (reverse) {
             fragmentManager.beginTransaction().setReorderingAllowed(true)
