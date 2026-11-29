@@ -82,6 +82,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap as composeAsImageBitmap
 import androidx.compose.ui.graphics.luminance
@@ -528,7 +529,7 @@ private fun ArtworkCompat(path: String?, fallback: Bitmap?, modifier: Modifier) 
             path?.let(LibraryImageCache::loadThumbnail) ?: fallback
         }
     }
-    if (bitmap != null) Image(bitmap!!.asImageBitmap(), null, modifier, contentScale = ContentScale.Crop)
+    if (bitmap != null) Image(bitmap!!.asImageBitmap(), null, modifier, contentScale = ContentScale.Crop, filterQuality = FilterQuality.High)
     else Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
 }
 
