@@ -130,15 +130,20 @@ internal fun LandscapePagerCore(
             header()
             Spacer(Modifier.size(9.dp))
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                val cardHeight = maxHeight
-                val cardWidth = cardHeight * (2f / 3f)
-                val pageWidth = cardWidth + 8.dp
                 val edgePadding = 8.dp
                 val pageGap = 6.dp
                 val sideScale = 0.70f
+                val infoMinWidth = 240.dp
+                val availablePagerWidth = maxWidth - 26.dp - infoMinWidth
+                val fixedExtras = edgePadding + (edgePadding + pageGap) * 2 + edgePadding / 2 + 10.dp
+                val widthFactor = 2f + 0.5f + sideScale / 2f
+                val fitCardWidth = ((availablePagerWidth - fixedExtras) / widthFactor).coerceAtLeast(60.dp)
+                val cardHeight = minOf(maxHeight, fitCardWidth * 1.5f)
+                val cardWidth = cardHeight * (2f / 3f)
+                val pageWidth = cardWidth + 8.dp
                 val wantedWidth = edgePadding + (pageWidth + pageGap) * 2 + pageWidth / 2 + cardWidth * sideScale / 2 + 10.dp
                 val pagerWidth = wantedWidth
-                    .coerceAtMost(maxWidth - 26.dp - 240.dp)
+                    .coerceAtMost(availablePagerWidth)
                     .coerceAtLeast(pageWidth + edgePadding * 2)
                 val trailingPadding = (pagerWidth - pageWidth - edgePadding).coerceAtLeast(edgePadding)
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {

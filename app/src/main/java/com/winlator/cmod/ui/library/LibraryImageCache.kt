@@ -66,7 +66,7 @@ object LibraryImageCache {
         return BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
-    fun thumbnailKeyFor(path: String?): String? = keyFor(path)?.plus("|thumbnail512")
+    fun thumbnailKeyFor(path: String?): String? = keyFor(path)?.plus("|thumbnail768")
     fun loadThumbnail(path: String?): Bitmap? {
         val key = thumbnailKeyFor(path) ?: return null
         cache.get(key)?.let { return it }
@@ -74,7 +74,7 @@ object LibraryImageCache {
         BitmapFactory.decodeFile(path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 512) sample *= 2
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 768) sample *= 2
         val bitmap = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
         cache.put(key, bitmap)
         return bitmap

@@ -468,6 +468,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void applyImmersiveMode() {
+        if (getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE) {
+            com.winlator.cmod.ui.LandscapeMainNavigationKt.applyAppFullscreen(this);
+            return;
+        }
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                         | View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -483,6 +487,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (hasFocus) applyImmersiveMode();
     }
 
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyImmersiveMode();
+    }
+
     public void setDetailMode(boolean detail) {
         setBottomNavigationVisible(!detail);
         ActionBar actionBar = getSupportActionBar();
@@ -493,6 +503,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void show(Fragment fragment, boolean reverse) {
+        com.winlator.cmod.ui.library.LibraryToolbarFilters.remove(this);
         FragmentManager fragmentManager = getSupportFragmentManager();
         if (reverse) {
             fragmentManager.beginTransaction().setReorderingAllowed(true)

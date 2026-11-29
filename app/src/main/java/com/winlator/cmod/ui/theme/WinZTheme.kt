@@ -6,6 +6,7 @@ import android.R as AndroidR
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.view.View
 import androidx.appcompat.widget.Toolbar
@@ -40,6 +41,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationView
+import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 
 enum class WinlatorThemeType(
@@ -252,18 +254,32 @@ private fun ConfigureComposeHostFocus() {
 private fun HideSystemBars(theme: WinlatorThemeType) {
     val activity = LocalContext.current.findActivity()
     val colors = winlatorColorScheme(theme)
-    DisposableEffect(activity, theme) {
+    val orientation = LocalConfiguration.current.orientation
+    DisposableEffect(activity, theme, orientation) {
         val window = activity?.window
         if (window != null) {
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            window.statusBarColor = colors.background.toArgb()
-            window.navigationBarColor = colors.background.toArgb()
-            val controller = WindowInsetsControllerCompat(window, window.decorView)
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             val light = theme == WinlatorThemeType.WHITE
-            controller.isAppearanceLightStatusBars = light
-            controller.isAppearanceLightNavigationBars = light
+            val portraitMain = activity is MainActivity &&
+                orientation != Configuration.ORIENTATION_LANDSCAPE
+            if (portraitMain) {
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+                WindowCompat.setDecorFitsSystemWindows(window, true)
+                window.statusBarColor = colors.background.toArgb()
+                window.navigationBarColor = colors.background.toArgb()
+                val controller = WindowInsetsControllerCompat(window, window.decorView)
+                controller.show(WindowInsetsCompat.Type.systemBars())
+                controller.isAppearanceLightStatusBars = light
+                controller.isAppearanceLightNavigationBars = light
+            } else {
+                WindowCompat.setDecorFitsSystemWindows(window, false)
+                window.statusBarColor = colors.background.toArgb()
+                window.navigationBarColor = colors.background.toArgb()
+                val controller = WindowInsetsControllerCompat(window, window.decorView)
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+                controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.isAppearanceLightStatusBars = light
+                controller.isAppearanceLightNavigationBars = light
+            }
         }
         onDispose { }
     }
