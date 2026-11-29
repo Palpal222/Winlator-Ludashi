@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.ScreenRotation
@@ -115,12 +116,13 @@ internal fun LibraryRoot(
     showAddGames: MutableState<Boolean>,
     steamFilterAvailable: Boolean
 ) {
-    var filterName by rememberSaveable { mutableStateOf(LibraryFilter.All.name) }
+    var filterName by LibraryFilterState.filterName
     val selectedFilter = LibraryFilter.valueOf(filterName)
     val filter = if (selectedFilter == LibraryFilter.Steam) LibraryFilter.All else selectedFilter
     val context = LocalContext.current
     val storePrefs = remember(context) { context.getSharedPreferences("library_compose_state", 0) }
-    var storeMask by rememberSaveable { mutableStateOf(storePrefs.getInt("store-mask", 15)) }
+    val storeMaskState = remember(context) { LibraryFilterState.storeMask(context) }
+    var storeMask by storeMaskState
     val changeStores: (Int) -> Unit = { mask -> storeMask = mask; storePrefs.edit().putInt("store-mask", mask).apply() }
     LaunchedEffect(Unit) {
         if ((storeMask and 16) != 0) changeStores((storeMask and 15).takeIf { it != 0 } ?: 15)
@@ -145,6 +147,14 @@ internal fun LibraryRoot(
             activity?.setBottomNavigationVisible(true)
             activity?.setMainToolbarVisible(true)
         }
+    }
+
+    val showUninstalledState = LocalShowUninstalled.current
+    DisposableEffect(activity, landscape) {
+        if (activity != null && !landscape) {
+            LibraryToolbarFilters.install(activity, LibraryFilterState.filterName, storeMaskState, showUninstalledState, changeStores)
+        }
+        onDispose { if (activity != null) LibraryToolbarFilters.remove(activity) }
     }
 
     if (showAddGames.value) {
@@ -182,10 +192,14 @@ internal fun LibraryRoot(
                     grid = grid,
                     onArtwork = true,
                     onAddGames = { showAddGames.value = true },
-                    onGridViewChanged = cb::onGridViewChanged
+                    onGridViewChanged = cb::onGridViewChanged,
+                    filter = filter,
+                    onFilter = { filterName = it.name },
+                    mask = storeMask,
+                    changeStores = changeStores,
+                    showUninstalled = showUninstalledState
                 )
                 Spacer(Modifier.height(7.dp))
-                LibraryFilters(filter, { filterName = it.name }, storeMask, changeStores)
             },
             footerActions = { item ->
                 IconButton(onClick = { menu = item }) { Icon(Icons.Outlined.MoreVert, uiStr(R.string.ui_more_options), tint = Color.White) }
@@ -202,11 +216,17 @@ internal fun LibraryRoot(
                 grid = grid,
                 onArtwork = false,
                 onAddGames = { showAddGames.value = true },
-                onGridViewChanged = cb::onGridViewChanged
+                onGridViewChanged = cb::onGridViewChanged,
+                filter = filter,
+                onFilter = { filterName = it.name },
+                mask = storeMask,
+                changeStores = changeStores,
+                showUninstalled = showUninstalledState
             )
             Spacer(Modifier.height(7.dp))
+        } else {
+            Spacer(Modifier.height(10.dp))
         }
-        LibraryFilters(filter, { filterName = it.name }, storeMask, changeStores)
         if (visible.isEmpty()) {
             if (query.isNotBlank() || (filter != LibraryFilter.All && items.isNotEmpty())) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -263,7 +283,12 @@ private fun LibraryLandscapeHeader(
     grid: Boolean,
     onArtwork: Boolean,
     onAddGames: () -> Unit,
-    onGridViewChanged: (Boolean) -> Unit
+    onGridViewChanged: (Boolean) -> Unit,
+    filter: LibraryFilter,
+    onFilter: (LibraryFilter) -> Unit,
+    mask: Int,
+    changeStores: (Int) -> Unit,
+    showUninstalled: MutableState<Boolean>
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -272,6 +297,18 @@ private fun LibraryLandscapeHeader(
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Medium
         )
+        Spacer(Modifier.width(18.dp))
+        LibraryTopIcon(if (filter == LibraryFilter.Favorites) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, filter == LibraryFilter.Favorites) {
+            onFilter(if (filter == LibraryFilter.Favorites) LibraryFilter.All else LibraryFilter.Favorites)
+        }
+        LibraryTopIcon(Icons.Outlined.History, filter == LibraryFilter.Recent) {
+            onFilter(if (filter == LibraryFilter.Recent) LibraryFilter.All else LibraryFilter.Recent)
+        }
+        var storesExpanded by remember { mutableStateOf(false) }
+        Box {
+            LibraryTopIcon(Icons.Outlined.Storefront, mask != 15) { storesExpanded = true }
+            LibraryStoresDropdown(storesExpanded, { storesExpanded = false }, mask, changeStores, showUninstalled)
+        }
         Spacer(Modifier.weight(1f))
         LibraryTopIcon(if (grid) Icons.Outlined.ViewList else Icons.Outlined.GridView, false) {
             onGridViewChanged(!grid)
@@ -387,49 +424,6 @@ private fun LibraryStoreLabel(item: LibraryItem, onArtwork: Boolean) {
         }
         Text("· " + uiStr(if (item.containerName.endsWith("· Installed")) R.string.gog_installed else R.string.gog_not_installed), color = color, style = MaterialTheme.typography.bodySmall, maxLines = 1)
     }
-}
-
-@Composable
-private fun LibraryFilters(filter: LibraryFilter, select: (LibraryFilter) -> Unit, mask: Int, stores: (Int) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val context = LocalContext.current
-    val showUninstalled = LocalShowUninstalled.current
-    Row(Modifier.padding(vertical = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        listOf(LibraryFilter.All, LibraryFilter.Favorites, LibraryFilter.Recent).forEach { option ->
-            LibraryFilterChip(option.name, option == filter) { select(option) }
-        }
-        Box {
-            OutlinedButton(onClick = { expanded = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
-                Icon(Icons.Outlined.SportsEsports, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp)); Text(uiStr(R.string.steam_ui_stores)); Icon(Icons.Outlined.ExpandMore, null)
-            }
-            DropdownMenu(expanded, { expanded = false }) {
-                DropdownMenuItem(text = { Text(uiStr(R.string.gog_all_stores)) }, leadingIcon = { Checkbox(mask == 15, null) }, onClick = { stores(if (mask == 15) 0 else 15) })
-                listOf(1 to uiStr(R.string.gog_local_games), 2 to "Steam", 4 to "GOG", 8 to "itch.io").forEach { (bit, name) ->
-                    DropdownMenuItem(text = { Text(name) }, leadingIcon = { Checkbox(mask and bit != 0, null) }, onClick = { stores(mask xor bit) })
-                }
-                androidx.compose.material3.HorizontalDivider()
-                DropdownMenuItem(text = { Text(uiStr(R.string.library_show_uninstalled)) },
-                    leadingIcon = { Checkbox(showUninstalled.value, null) }, onClick = {
-                        showUninstalled.value = !showUninstalled.value
-                        context.getSharedPreferences("library_compose_state", 0).edit().putBoolean("show-uninstalled", showUninstalled.value).apply()
-                    })
-                DropdownMenuItem(text = { Text(uiStr(R.string.gog_manage_stores)) }, onClick = {
-                    expanded = false; context.startActivity(Intent(context, com.winlator.cmod.steam.StoresActivity::class.java))
-                })
-            }
-        }
-    }
-}
-
-@Composable
-private fun LibraryFilterChip(label: String, selected: Boolean, click: () -> Unit) {
-    Surface(
-        onClick = click,
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) { Text(label, Modifier.padding(horizontal = 15.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge) }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
