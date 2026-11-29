@@ -59,20 +59,23 @@ internal object LibraryFilterState {
     }
 }
 
-internal object LibraryToolbarFilters {
+object LibraryToolbarFilters {
     private const val VIEW_TAG = "library_toolbar_filters"
     private var savedTitle: CharSequence? = null
+    private var currentOwner: Any? = null
 
-    fun install(
+    internal fun install(
         activity: MainActivity,
+        owner: Any,
         filterName: MutableState<String>,
         storeMask: MutableState<Int>,
         showUninstalled: MutableState<Boolean>,
         changeStores: (Int) -> Unit
     ) {
         val toolbar = activity.findViewById<Toolbar>(R.id.Toolbar) ?: return
-        if (toolbar.findViewWithTag<View>(VIEW_TAG) != null) return
-        savedTitle = toolbar.title
+        val stale = toolbar.findViewWithTag<View>(VIEW_TAG)
+        if (stale != null) toolbar.removeView(stale) else savedTitle = toolbar.title
+        currentOwner = owner
         toolbar.title = ""
         val view = ComposeView(activity).apply {
             tag = VIEW_TAG
@@ -97,10 +100,14 @@ internal object LibraryToolbarFilters {
         )
     }
 
-    fun remove(activity: MainActivity) {
+    @JvmStatic
+    @JvmOverloads
+    fun remove(activity: MainActivity, owner: Any? = null) {
+        if (owner != null && owner !== currentOwner) return
         val toolbar = activity.findViewById<Toolbar>(R.id.Toolbar) ?: return
         val view = toolbar.findViewWithTag<View>(VIEW_TAG) ?: return
         toolbar.removeView(view)
+        currentOwner = null
         if (toolbar.title.isNullOrEmpty()) toolbar.title = savedTitle
         savedTitle = null
     }

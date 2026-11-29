@@ -150,11 +150,12 @@ internal fun LibraryRoot(
     }
 
     val showUninstalledState = LocalShowUninstalled.current
+    val toolbarOwner = remember { Any() }
     DisposableEffect(activity, landscape) {
         if (activity != null && !landscape) {
-            LibraryToolbarFilters.install(activity, LibraryFilterState.filterName, storeMaskState, showUninstalledState, changeStores)
+            LibraryToolbarFilters.install(activity, toolbarOwner, LibraryFilterState.filterName, storeMaskState, showUninstalledState, changeStores)
         }
-        onDispose { if (activity != null) LibraryToolbarFilters.remove(activity) }
+        onDispose { if (activity != null) LibraryToolbarFilters.remove(activity, toolbarOwner) }
     }
 
     if (showAddGames.value) {
