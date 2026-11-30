@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -67,7 +64,6 @@ object LibraryToolbarFilters {
     internal fun install(
         activity: MainActivity,
         owner: Any,
-        filterName: MutableState<String>,
         storeMask: MutableState<Int>,
         showUninstalled: MutableState<Boolean>,
         changeStores: (Int) -> Unit
@@ -86,7 +82,7 @@ object LibraryToolbarFilters {
                     typography = WinlatorTypography,
                     shapes = WinlatorShapes
                 ) {
-                    ToolbarFilterRow(filterName, storeMask, showUninstalled, changeStores)
+                    ToolbarFilterRow(storeMask, showUninstalled, changeStores)
                 }
             }
         }
@@ -95,7 +91,7 @@ object LibraryToolbarFilters {
             Toolbar.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                Gravity.START or Gravity.CENTER_VERTICAL
+                Gravity.END or Gravity.CENTER_VERTICAL
             )
         )
     }
@@ -115,32 +111,14 @@ object LibraryToolbarFilters {
 
 @Composable
 private fun ToolbarFilterRow(
-    filterName: MutableState<String>,
     storeMask: MutableState<Int>,
     showUninstalled: MutableState<Boolean>,
     changeStores: (Int) -> Unit
 ) {
-    val current by filterName
     val mask by storeMask
     var expanded by remember { mutableStateOf(false) }
-    val favoritesSelected = current == LibraryFilter.Favorites.name
-    val recentSelected = current == LibraryFilter.Recent.name
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ToolbarFilterButton(
-            selected = favoritesSelected,
-            label = "Favorites",
-            icon = if (favoritesSelected) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder
-        ) {
-            filterName.value = if (favoritesSelected) LibraryFilter.All.name else LibraryFilter.Favorites.name
-        }
-        ToolbarFilterButton(
-            selected = recentSelected,
-            label = "Recent",
-            icon = Icons.Outlined.History
-        ) {
-            filterName.value = if (recentSelected) LibraryFilter.All.name else LibraryFilter.Recent.name
-        }
         Box {
             ToolbarFilterButton(
                 selected = mask != 15,

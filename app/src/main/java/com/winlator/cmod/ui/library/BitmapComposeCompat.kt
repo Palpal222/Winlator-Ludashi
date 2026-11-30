@@ -47,7 +47,6 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.ScreenRotation
@@ -153,7 +152,7 @@ internal fun LibraryRoot(
     val toolbarOwner = remember { Any() }
     DisposableEffect(activity, landscape) {
         if (activity != null && !landscape) {
-            LibraryToolbarFilters.install(activity, toolbarOwner, LibraryFilterState.filterName, storeMaskState, showUninstalledState, changeStores)
+            LibraryToolbarFilters.install(activity, toolbarOwner, storeMaskState, showUninstalledState, changeStores)
         }
         onDispose { if (activity != null) LibraryToolbarFilters.remove(activity, toolbarOwner) }
     }
@@ -194,8 +193,6 @@ internal fun LibraryRoot(
                     onArtwork = true,
                     onAddGames = { showAddGames.value = true },
                     onGridViewChanged = cb::onGridViewChanged,
-                    filter = filter,
-                    onFilter = { filterName = it.name },
                     mask = storeMask,
                     changeStores = changeStores,
                     showUninstalled = showUninstalledState
@@ -218,8 +215,6 @@ internal fun LibraryRoot(
                 onArtwork = false,
                 onAddGames = { showAddGames.value = true },
                 onGridViewChanged = cb::onGridViewChanged,
-                filter = filter,
-                onFilter = { filterName = it.name },
                 mask = storeMask,
                 changeStores = changeStores,
                 showUninstalled = showUninstalledState
@@ -285,8 +280,6 @@ private fun LibraryLandscapeHeader(
     onArtwork: Boolean,
     onAddGames: () -> Unit,
     onGridViewChanged: (Boolean) -> Unit,
-    filter: LibraryFilter,
-    onFilter: (LibraryFilter) -> Unit,
     mask: Int,
     changeStores: (Int) -> Unit,
     showUninstalled: MutableState<Boolean>
@@ -299,18 +292,12 @@ private fun LibraryLandscapeHeader(
             fontWeight = FontWeight.Medium
         )
         Spacer(Modifier.width(18.dp))
-        LibraryTopIcon(if (filter == LibraryFilter.Favorites) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, filter == LibraryFilter.Favorites) {
-            onFilter(if (filter == LibraryFilter.Favorites) LibraryFilter.All else LibraryFilter.Favorites)
-        }
-        LibraryTopIcon(Icons.Outlined.History, filter == LibraryFilter.Recent) {
-            onFilter(if (filter == LibraryFilter.Recent) LibraryFilter.All else LibraryFilter.Recent)
-        }
+        Spacer(Modifier.weight(1f))
         var storesExpanded by remember { mutableStateOf(false) }
         Box {
             LibraryTopIcon(Icons.Outlined.Storefront, mask != 15) { storesExpanded = true }
             LibraryStoresDropdown(storesExpanded, { storesExpanded = false }, mask, changeStores, showUninstalled)
         }
-        Spacer(Modifier.weight(1f))
         LibraryTopIcon(if (grid) Icons.Outlined.ViewList else Icons.Outlined.GridView, false) {
             onGridViewChanged(!grid)
         }
