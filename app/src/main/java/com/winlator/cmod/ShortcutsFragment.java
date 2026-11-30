@@ -34,7 +34,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
@@ -87,7 +86,6 @@ public class ShortcutsFragment extends Fragment {
     private static final String TAG = "ShortcutsFragment";
     private static final int MENU_IMPORT_SHORTCUT = 10;
     private static final int MENU_VIEW_MODE = 1;
-    private static final int MENU_SEARCH = 2;
     private static final int MENU_FILE_MANAGER = 3;
     private static final int MENU_MORE = 4;
     private static final int MENU_LOCK_ORIENTATION = 5;
@@ -258,28 +256,6 @@ public class ShortcutsFragment extends Fragment {
         MenuItem viewItem = menu.add(0, MENU_VIEW_MODE, 0, isGridView ? com.winlator.cmod.ui.UiStrings.get(com.winlator.cmod.R.string.ui_list_view) : com.winlator.cmod.ui.UiStrings.get(com.winlator.cmod.R.string.ui_grid_view));
         viewItem.setIcon(R.drawable.ui_ic_view);
         viewItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-
-        MenuItem searchItem = menu.add(0, MENU_SEARCH, 1, "Search");
-        searchItem.setIcon(R.drawable.ui_ic_search);
-        searchItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS |
-                MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW);
-        SearchView searchView = new SearchView(requireContext());
-        ((android.widget.ImageView) searchView.findViewById(androidx.appcompat.R.id.search_button)).setImageResource(R.drawable.ui_ic_search);
-        searchView.setQueryHint(com.winlator.cmod.ui.UiStrings.get(com.winlator.cmod.R.string.ui_search_games));
-        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                if (libraryController != null) libraryController.setSearchQuery(query);
-                return true;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String query) {
-                if (libraryController != null) libraryController.setSearchQuery(query);
-                return true;
-            }
-        });
-        searchItem.setActionView(searchView);
 
         MenuItem addItem = menu.add(0, MENU_FILE_MANAGER, 2, com.winlator.cmod.ui.UiStrings.get(com.winlator.cmod.R.string.ui_open_file_manager));
         addItem.setIcon(R.drawable.ui_ic_add);
