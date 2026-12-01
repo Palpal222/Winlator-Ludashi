@@ -180,6 +180,22 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         mainToolbar = findViewById(R.id.Toolbar);
         setSupportActionBar((androidx.appcompat.widget.Toolbar) mainToolbar);
+        final float toolbarMenuShift = 2 * getResources().getDisplayMetrics().density;
+        final androidx.appcompat.widget.Toolbar mainToolbarView = (androidx.appcompat.widget.Toolbar) mainToolbar;
+        for (int i = 0; i < mainToolbarView.getChildCount(); i++) {
+            View child = mainToolbarView.getChildAt(i);
+            if (child instanceof androidx.appcompat.widget.ActionMenuView) child.setTranslationY(toolbarMenuShift);
+        }
+        mainToolbarView.setOnHierarchyChangeListener(new android.view.ViewGroup.OnHierarchyChangeListener() {
+            @Override
+            public void onChildViewAdded(View parent, View child) {
+                if (child instanceof androidx.appcompat.widget.ActionMenuView) child.setTranslationY(toolbarMenuShift);
+            }
+
+            @Override
+            public void onChildViewRemoved(View parent, View child) {
+            }
+        });
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(false);
