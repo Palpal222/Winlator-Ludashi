@@ -149,13 +149,6 @@ internal fun LibraryRoot(
     }
 
     val showUninstalledState = LocalShowUninstalled.current
-    val toolbarOwner = remember { Any() }
-    DisposableEffect(activity, landscape) {
-        if (activity != null && !landscape) {
-            LibraryToolbarFilters.install(activity, toolbarOwner, storeMaskState, showUninstalledState, changeStores)
-        }
-        onDispose { if (activity != null) LibraryToolbarFilters.remove(activity, toolbarOwner) }
-    }
 
     if (showAddGames.value) {
         ModalBottomSheet(
@@ -293,11 +286,6 @@ private fun LibraryLandscapeHeader(
         )
         Spacer(Modifier.width(18.dp))
         Spacer(Modifier.weight(1f))
-        var storesExpanded by remember { mutableStateOf(false) }
-        Box {
-            LibraryTopIcon(Icons.Outlined.Storefront, mask != 15) { storesExpanded = true }
-            LibraryStoresDropdown(storesExpanded, { storesExpanded = false }, mask, changeStores, showUninstalled)
-        }
         LibraryTopIcon(if (grid) Icons.Outlined.ViewList else Icons.Outlined.GridView, false) {
             onGridViewChanged(!grid)
         }
