@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -123,7 +123,7 @@ private fun ToolbarFilterRow(
             ToolbarFilterButton(
                 selected = mask != 15,
                 label = uiStr(R.string.steam_ui_stores),
-                icon = Icons.Outlined.Storefront
+                icon = Icons.Filled.Storefront
             ) { expanded = true }
             LibraryStoresDropdown(expanded, { expanded = false }, mask, changeStores, showUninstalled)
         }
@@ -181,12 +181,12 @@ private fun ToolbarFilterButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(48.dp),
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-            contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            contentColor = if (selected) MaterialTheme.colorScheme.primary else Color(0xFFE8E9ED)
         )
     ) {
-        Icon(icon, label)
+        Icon(icon, label, modifier = Modifier.size(24.dp))
     }
 }
