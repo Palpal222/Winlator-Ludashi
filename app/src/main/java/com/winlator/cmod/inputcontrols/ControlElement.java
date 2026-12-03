@@ -567,6 +567,10 @@ public class ControlElement {
         return selected || (currentPointerId != -1 && highlightsOn());
     }
 
+    private boolean stickFeedbackOn() {
+        return currentPointerId != -1 && highlightsOn();
+    }
+
     private boolean isDirectionActive(int index) {
         return index < states.length && states[index] && highlightsOn();
     }
@@ -857,7 +861,7 @@ public class ControlElement {
                             boundingBox.centerY(), boundingBox.width() * 0.8f,
                             snappingSize * 1.8f, withAlpha(getThemeColor(), 210));
                 }
-                if (currentPointerId == -1 || currentPosition == null) break;
+                if (currentPointerId == -1 || currentPosition == null || !highlightsOn()) break;
                 float radius = getDynamicStickRadiusPixels();
                 float cx = currentPosition.x;
                 float cy = currentPosition.y;
@@ -892,7 +896,7 @@ public class ControlElement {
                 canvas.drawCircle(cx, cy, outer * 0.98f, paint);
 
                 
-                setupPaint(paint, Paint.Style.STROKE, currentPointerId != -1
+                setupPaint(paint, Paint.Style.STROKE, stickFeedbackOn()
                         ? withStickFeedbackAlpha(getThemeColor(), 235) : withAlpha(getThemeColor(), active ? 235 : 205),
                         Math.max(1f, snappingSize * 0.22f * scale));
                 canvas.drawCircle(cx, cy, innerRing, paint);
@@ -900,11 +904,11 @@ public class ControlElement {
                 float thumbstickX = getCurrentPosition().x;
                 float thumbstickY = getCurrentPosition().y;
 
-                setupPaint(paint, Paint.Style.FILL, currentPointerId != -1
+                setupPaint(paint, Paint.Style.FILL, stickFeedbackOn()
                         ? withStickFeedbackAlpha(getThemeColor(), 180) : withAlpha(DARK_SURFACE, 190), 0);
                 canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius, paint);
 
-                setupPaint(paint, Paint.Style.STROKE, currentPointerId != -1
+                setupPaint(paint, Paint.Style.STROKE, stickFeedbackOn()
                         ? withStickFeedbackAlpha(0xffffffff, 245) : withAlpha(EDGE_SOFT, 45),
                         Math.max(1f, snappingSize * 0.12f * scale));
                 canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius * 0.96f, paint);
