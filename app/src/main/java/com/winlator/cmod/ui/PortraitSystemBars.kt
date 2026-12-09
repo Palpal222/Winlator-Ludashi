@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.view.Window
+import android.view.WindowManager
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.winlator.cmod.OnboardingActivity
@@ -27,11 +28,15 @@ object PortraitSystemBars {
             !fullImmersive(window.context)
 
     @JvmStatic
-    fun applyIfPortrait(window: Window?): Boolean {
+    fun applyIfPortrait(window: Window?, keepFullscreen: Boolean = false): Boolean {
         if (window == null || !isPortrait(window)) return false
         val controller = WindowInsetsControllerCompat(window, window.decorView)
-        controller.show(WindowInsetsCompat.Type.statusBars())
-        controller.hide(WindowInsetsCompat.Type.navigationBars())
+        if (keepFullscreen && window.attributes.flags and WindowManager.LayoutParams.FLAG_FULLSCREEN != 0) {
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.statusBars())
+            controller.hide(WindowInsetsCompat.Type.navigationBars())
+        }
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         return true
     }
@@ -48,6 +53,6 @@ object PortraitSystemBars {
     @JvmStatic
     fun applyAfterShow(window: Window?) {
         if (window == null) return
-        window.decorView.post { applyIfPortrait(window) }
+        window.decorView.post { applyIfPortrait(window, true) }
     }
 }
