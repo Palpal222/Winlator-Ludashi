@@ -8,7 +8,11 @@ import android.view.WindowManager
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.winlator.cmod.OnboardingActivity
+import com.winlator.cmod.gog.GogSettingsActivity
+import com.winlator.cmod.steam.StoreSettingsActivity
 import com.winlator.cmod.steam.StoresActivity
+import com.winlator.cmod.stores.StoreSettingsScreen
+import com.winlator.cmod.ui.settings.GpuTestsActivity
 import com.winlator.cmod.ui.settings.WinlatorLabsActivity
 
 object PortraitSystemBars {
@@ -16,7 +20,8 @@ object PortraitSystemBars {
     fun fullImmersive(context: Context?): Boolean {
         var c = context
         while (c is ContextWrapper) {
-            if (c is StoresActivity || c is OnboardingActivity || c is WinlatorLabsActivity) return true
+            if (c is StoresActivity || c is OnboardingActivity || c is WinlatorLabsActivity || c is GpuTestsActivity ||
+                c is StoreSettingsScreen || c is StoreSettingsActivity || c is GogSettingsActivity) return true
             c = c.baseContext
         }
         return false
