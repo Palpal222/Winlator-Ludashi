@@ -60,6 +60,7 @@ fun applyAppFullscreen(activity: Activity?) {
             isAppearanceLightStatusBars = themeLight
             isAppearanceLightNavigationBars = themeLight
         }
+        PortraitSystemBars.reapplyLater(window)
         return
     }
     WindowCompat.setDecorFitsSystemWindows(window, false)

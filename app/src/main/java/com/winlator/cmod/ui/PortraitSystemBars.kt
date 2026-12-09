@@ -14,8 +14,7 @@ object PortraitSystemBars {
     fun fullImmersive(context: Context?): Boolean {
         var c = context
         while (c is ContextWrapper) {
-            if (c is StoresActivity) return true
-            if (c is OnboardingActivity && !c.intent.getBooleanExtra(OnboardingActivity.EXTRA_COMPONENT_MANAGER, false)) return true
+            if (c is StoresActivity || c is OnboardingActivity) return true
             c = c.baseContext
         }
         return false
@@ -34,6 +33,15 @@ object PortraitSystemBars {
         controller.hide(WindowInsetsCompat.Type.navigationBars())
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         return true
+    }
+
+    @JvmStatic
+    fun reapplyLater(window: Window?) {
+        if (window == null) return
+        val decor = window.decorView
+        decor.post { applyIfPortrait(window) }
+        decor.postDelayed({ applyIfPortrait(window) }, 120)
+        decor.postDelayed({ applyIfPortrait(window) }, 400)
     }
 
     @JvmStatic
