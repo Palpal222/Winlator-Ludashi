@@ -16,6 +16,11 @@ open class ImmersiveSteamActivity : AppCompatActivity() {
     }
     @Suppress("DEPRECATION")
     private fun applySteamFullscreen() {
+        if (com.winlator.cmod.ui.PortraitSystemBars.isPortrait(window)) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN or WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN or WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+            applyAppFullscreen(this)
+            return
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         window.clearFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN or WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
         applyAppFullscreen(this)
@@ -33,6 +38,10 @@ open class ImmersiveSteamActivity : AppCompatActivity() {
 
 @Suppress("DEPRECATION")
 private fun applyDialogImmersive(window: android.view.Window) {
+    if (com.winlator.cmod.ui.PortraitSystemBars.applyIfPortrait(window)) {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        return
+    }
     window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
     window.clearFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN or WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
     androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
