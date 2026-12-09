@@ -272,6 +272,7 @@ private fun HideSystemBars(theme: WinlatorThemeType) {
                 controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 controller.isAppearanceLightStatusBars = light
                 controller.isAppearanceLightNavigationBars = light
+                com.winlator.cmod.ui.PortraitSystemBars.reapplyLater(window)
             } else {
                 WindowCompat.setDecorFitsSystemWindows(window, false)
                 window.statusBarColor = colors.background.toArgb()
