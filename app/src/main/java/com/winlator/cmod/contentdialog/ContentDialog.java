@@ -96,6 +96,12 @@ public class ContentDialog extends Dialog {
     }
 
     @Override
+    public void show() {
+        super.show();
+        com.winlator.cmod.ui.PortraitSystemBars.applyAfterShow(getWindow());
+    }
+
+    @Override
     public void setTitle(int titleResId) {
         setTitle(getContext().getString(titleResId));
     }
