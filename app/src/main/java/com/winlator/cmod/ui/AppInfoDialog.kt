@@ -46,6 +46,7 @@ internal object AppInfoDialog {
         })
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.show()
+        com.winlator.cmod.ui.PortraitSystemBars.applyAfterShow(dialog.window)
         val metrics = activity.resources.displayMetrics
         val screenWidth = (activity.resources.configuration.screenWidthDp * metrics.density).toInt()
         val width = minOf((440 * metrics.density).toInt(),
