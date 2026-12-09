@@ -166,6 +166,15 @@ public class GameDetailFragment extends Fragment {
         }
     }
 
+    private void animateChrome(MainActivity activity, int expectedVisibility) {
+        View toolbar = activity.findViewById(R.id.Toolbar);
+        if (toolbar == null || toolbar.getVisibility() != expectedVisibility || !(toolbar.getParent() instanceof ViewGroup)) return;
+        android.transition.AutoTransition transition = new android.transition.AutoTransition();
+        transition.setDuration(240);
+        transition.setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(activity, android.R.interpolator.fast_out_slow_in));
+        android.transition.TransitionManager.beginDelayedTransition((ViewGroup) toolbar.getParent(), transition);
+    }
+
     private boolean isLandscape() {
         return getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
     }
@@ -173,6 +182,7 @@ public class GameDetailFragment extends Fragment {
     private void applyDetailChrome() {
         if (!(getActivity() instanceof MainActivity)) return;
         MainActivity activity = (MainActivity) getActivity();
+        animateChrome(activity, View.VISIBLE);
         activity.setDetailMode(true);
         activity.setBottomNavigationVisible(false);
         activity.setMainToolbarVisible(false);
@@ -187,6 +197,7 @@ public class GameDetailFragment extends Fragment {
     @Override
     public void onPause() {
         if (!isLandscape() && getActivity() instanceof MainActivity) {
+            animateChrome((MainActivity) getActivity(), View.GONE);
             ((MainActivity) getActivity()).setDetailMode(false);
             ((MainActivity) getActivity()).setBottomNavigationVisible(true);
             ((MainActivity) getActivity()).setMainToolbarVisible(true);
