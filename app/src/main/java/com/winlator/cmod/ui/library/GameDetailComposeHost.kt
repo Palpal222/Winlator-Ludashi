@@ -169,9 +169,8 @@ private fun Artwork(artwork: Bitmap?, modifier: Modifier) {
 @Composable
 private fun ArtControls(favorite: Boolean, toggle: () -> Unit) {
     val activity = LocalContext.current as? androidx.activity.ComponentActivity
-    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.Start) {
         ArtButton({ activity?.onBackPressedDispatcher?.onBackPressed() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ui_back)) }
-        ArtButton(toggle) { Icon(if (favorite) Icons.Outlined.Star else Icons.Outlined.StarBorder, stringResource(R.string.ui_favorite)) }
     }
 }
 
@@ -235,7 +234,6 @@ private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, fa
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.28f)) {
             Artwork(artwork, Modifier.fillMaxSize())
-            ArtControls(favorite, toggle)
             Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
                 Text(title, color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(subtitle, color = Color.White.copy(.75f), style = MaterialTheme.typography.bodyMedium)
