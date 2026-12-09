@@ -619,7 +619,7 @@ public class ShortcutsFragment extends Fragment {
         File banner = new File(getBannerDir(), baseName + ".png");
         if (isLegacyLowResolutionBanner(banner)) requestBanner(shortcut, banner);
         getParentFragmentManager().beginTransaction()
-                .setCustomAnimations(R.anim.winz_screen_enter, R.anim.winz_screen_exit, R.anim.winz_screen_enter, R.anim.winz_screen_exit)
+                .setCustomAnimations(R.anim.winz_detail_enter, R.anim.winz_detail_exit, R.anim.winz_detail_enter, R.anim.winz_detail_exit)
                 .addToBackStack(null)
                 .replace(R.id.FLFragmentContainer, new GameDetailFragment(shortcut.file.getPath()))
                 .commit();
