@@ -137,6 +137,7 @@ object ContainerAdvancedComposeDialog {
         }
         dialog.setOnShowListener {
             dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            com.winlator.cmod.ui.PortraitSystemBars.applyAfterShow(dialog.window)
         }
         dialog.show()
     }

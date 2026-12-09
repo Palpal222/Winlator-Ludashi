@@ -39,7 +39,14 @@ object WinZShapes {
 val DialogScrimColor = Color.Black.copy(alpha = 0.5f)
 @Composable fun isCompactDialogHeight() = LocalConfiguration.current.screenHeightDp < 480
 @Composable fun ThemedDialog(onDismissRequest: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Dialog(onDismissRequest) { ThemedDialogSurface(modifier, content) }
+    Dialog(onDismissRequest) {
+        val local = androidx.compose.ui.platform.LocalView.current
+        DisposableEffect(local) {
+            com.winlator.cmod.ui.PortraitSystemBars.applyAfterShow((local.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window)
+            onDispose { }
+        }
+        ThemedDialogSurface(modifier, content)
+    }
 }
 @Composable fun ThemedDialogSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     var entered by remember { mutableStateOf(false) }

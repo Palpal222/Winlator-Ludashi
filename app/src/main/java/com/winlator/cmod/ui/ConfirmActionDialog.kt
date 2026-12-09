@@ -34,9 +34,11 @@ object ConfirmActionDialog {
                     val local = androidx.compose.ui.platform.LocalView.current
                     DisposableEffect(local) {
                         val window = (local.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
-                        window?.decorView?.systemUiVisibility = activity.window.decorView.systemUiVisibility
-                        if (activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN != 0)
-                            window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                        if (!com.winlator.cmod.ui.PortraitSystemBars.applyIfPortrait(window)) {
+                            window?.decorView?.systemUiVisibility = activity.window.decorView.systemUiVisibility
+                            if (activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN != 0)
+                                window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                        }
                         onDispose { }
                     }
                     Column { Text(message); if (busy) LinearProgressIndicator(); if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error) } },

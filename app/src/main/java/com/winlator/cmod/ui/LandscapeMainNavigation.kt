@@ -45,7 +45,8 @@ fun applyAppFullscreen(activity: Activity?) {
     if (activity == null) return
 
     val window = activity.window
-    if (activity is MainActivity && activity.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) {
+    if (activity.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE &&
+        !PortraitSystemBars.fullImmersive(activity)) {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
         WindowCompat.setDecorFitsSystemWindows(window, true)
         val themeBackground = com.winlator.cmod.ui.theme.WinlatorLegacyTheme.background(activity)
@@ -53,10 +54,13 @@ fun applyAppFullscreen(activity: Activity?) {
         window.statusBarColor = themeBackground
         window.navigationBarColor = themeBackground
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            show(WindowInsetsCompat.Type.systemBars())
+            show(WindowInsetsCompat.Type.statusBars())
+            hide(WindowInsetsCompat.Type.navigationBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             isAppearanceLightStatusBars = themeLight
             isAppearanceLightNavigationBars = themeLight
         }
+        PortraitSystemBars.reapplyLater(window)
         return
     }
     WindowCompat.setDecorFitsSystemWindows(window, false)

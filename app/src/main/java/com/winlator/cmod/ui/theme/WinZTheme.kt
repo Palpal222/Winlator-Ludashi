@@ -259,17 +259,20 @@ private fun HideSystemBars(theme: WinlatorThemeType) {
         val window = activity?.window
         if (window != null) {
             val light = theme == WinlatorThemeType.WHITE
-            val portraitMain = activity is MainActivity &&
-                orientation != Configuration.ORIENTATION_LANDSCAPE
+            val portraitMain = orientation != Configuration.ORIENTATION_LANDSCAPE &&
+                !com.winlator.cmod.ui.PortraitSystemBars.fullImmersive(activity)
             if (portraitMain) {
                 window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
                 WindowCompat.setDecorFitsSystemWindows(window, true)
                 window.statusBarColor = colors.background.toArgb()
                 window.navigationBarColor = colors.background.toArgb()
                 val controller = WindowInsetsControllerCompat(window, window.decorView)
-                controller.show(WindowInsetsCompat.Type.systemBars())
+                controller.show(WindowInsetsCompat.Type.statusBars())
+                controller.hide(WindowInsetsCompat.Type.navigationBars())
+                controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 controller.isAppearanceLightStatusBars = light
                 controller.isAppearanceLightNavigationBars = light
+                com.winlator.cmod.ui.PortraitSystemBars.reapplyLater(window)
             } else {
                 WindowCompat.setDecorFitsSystemWindows(window, false)
                 window.statusBarColor = colors.background.toArgb()
