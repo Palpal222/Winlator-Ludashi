@@ -28,6 +28,7 @@ object WindowsComponents {
         })
         dialog.setCanceledOnTouchOutside(false)
         dialog.show()
+        com.winlator.cmod.ui.PortraitSystemBars.applyAfterShow(dialog.window)
         dialog.window?.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
     }
 }
