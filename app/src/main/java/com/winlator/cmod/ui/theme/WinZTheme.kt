@@ -259,7 +259,8 @@ private fun HideSystemBars(theme: WinlatorThemeType) {
         val window = activity?.window
         if (window != null) {
             val light = theme == WinlatorThemeType.WHITE
-            val portraitMain = orientation != Configuration.ORIENTATION_LANDSCAPE
+            val portraitMain = orientation != Configuration.ORIENTATION_LANDSCAPE &&
+                !com.winlator.cmod.ui.PortraitSystemBars.fullImmersive(activity)
             if (portraitMain) {
                 window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
                 WindowCompat.setDecorFitsSystemWindows(window, true)
